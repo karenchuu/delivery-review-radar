@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { --c: #D70F64; --c2: #EC4D8A; --ink: #2a2522; --mut: #5b5450; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { font-family: "Noto Sans CJK TC", "Noto Sans TC", sans-serif; color: var(--ink); }
+  .slide { position: absolute; inset: 0; overflow: hidden;
+    background: radial-gradient(900px 420px at 88% 105%, #f9c6d9 0%, transparent 70%), radial-gradient(800px 380px at 10% 110%, #fde3ee 0%, transparent 70%), #fff; }
+  .slide[hidden] { display: none; }
+  h1 { text-align: center; font-size: 66px; font-weight: 900; color: var(--c); letter-spacing: .02em; margin-top: 50px; line-height: 1.15; }
+  .sub { text-align: center; font-size: 29px; font-weight: 700; color: var(--mut); margin-top: 14px; line-height: 1.45; }
+  .note { position: absolute; right: 18px; bottom: 12px; font-size: 13px; color: rgba(0,0,0,.55); background: rgba(255,255,255,.92); padding: 3px 10px; border-radius: 99px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .shadow { box-shadow: 0 24px 60px rgba(120, 10, 60, .16), 0 2px 6px rgba(0,0,0,.06); }
+  img.ui { display: block; width: 380px; }
+
+  /* S1 browser */
+  .win { position: absolute; left: 90px; right: 90px; top: 252px; height: 620px; background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid #eee; }
+  .bar { height: 40px; background: #f1efed; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; background: #dcd6d2; display: block; }
+  .bar .url { margin-left: 18px; flex: 0 0 420px; height: 24px; border-radius: 12px; background: #fff; font-size: 13px; color: #8a827e; display: flex; align-items: center; padding-left: 14px; }
+  .bar .ext { margin-left: auto; width: 24px; height: 24px; border-radius: 6px; background: url(../icon-512.png) center/cover; box-shadow: 0 0 0 3px rgba(215,15,100,.25); }
+  .body { display: flex; height: 580px; }
+  .shop { flex: 1; padding: 22px 28px; background: #fafafa; }
+  .hero { height: 150px; border-radius: 14px; background: linear-gradient(120deg, #4b6b73, #6f8f86); display: flex; align-items: center; justify-content: flex-end; padding-right: 40px; font-size: 92px; }
+  .shop h2 { font-size: 30px; font-weight: 900; margin-top: 16px; } .shop .meta { color: #777; font-size: 15px; margin-top: 4px; }
+  .menu { margin-top: 16px; display: grid; gap: 12px; }
+  .item { background: #fff; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; border: 1px solid #eee; }
+  .item .em { width: 54px; height: 54px; border-radius: 10px; background: #f3ede6; display: grid; place-items: center; font-size: 30px; }
+  .item b { font-size: 17px; } .item span { margin-left: auto; font-weight: 700; color: #555; }
+  .panel { width: 400px; border-left: 1px solid #eee; background: #f7f5f2; overflow: hidden; }
+  .panel img { width: 400px; }
+
+  /* S2 grid */
+  .grid { position: absolute; left: 80px; right: 80px; top: 250px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px 34px; }
+  .box { background: #fff; border: 3px dashed #e4d8d3; border-radius: 30px; padding: 28px 34px 26px; min-height: 222px; }
+  .box.hot { border-color: #f3a9c6; }
+  .box h3 { font-size: 38px; font-weight: 900; display: flex; gap: 12px; align-items: center; } .box.hot h3, .box.hot li { color: var(--c); }
+  .box ul { margin-top: 12px; padding-left: 26px; } .box li { font-size: 23px; font-weight: 700; line-height: 1.6; }
+
+  /* S3 */
+  .stack { position: absolute; left: 120px; top: 240px; width: 420px; display: grid; gap: 14px; }
+  .stack img { width: 420px; border-radius: 14px; }
+  .points { position: absolute; left: 620px; right: 90px; top: 280px; display: grid; gap: 34px; }
+  .pt { display: flex; gap: 22px; align-items: flex-start; }
+  .pt .ic { flex: 0 0 72px; height: 72px; border-radius: 20px; background: linear-gradient(135deg, var(--c), var(--c2)); color: #fff; display: grid; place-items: center; font-size: 34px; }
+  .pt h4 { font-size: 32px; font-weight: 900; } .pt p { font-size: 21px; color: var(--mut); font-weight: 500; margin-top: 4px; line-height: 1.5; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { font-size: 17px; font-weight: 700; padding: 3px 14px; border-radius: 99px; border: 2px solid #f0a6c3; color: var(--c); background: #fff; }
+
+  /* S4 */
+  .menuCard { position: absolute; left: 90px; top: 250px; width: 680px; background: #fff; border-radius: 22px; padding: 14px; }
+  .opt { display: flex; align-items: center; gap: 18px; padding: 16px 18px; border-radius: 14px; }
+  .opt.on { background: #fff0f6; outline: 2px solid #f3a9c6; }
+  .opt .lg { flex: 0 0 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; font-size: 28px; background: #fff0f6; }
+  .opt b { font-size: 25px; display: block; } .opt small { font-size: 18px; color: var(--mut); }
+  .opt .tg { margin-left: auto; font-size: 15px; font-weight: 700; color: #fff; background: var(--c); padding: 3px 12px; border-radius: 99px; }
+  .side4 { position: absolute; right: 90px; top: 250px; width: 400px; display: grid; gap: 16px; }
+  .side4 img { width: 400px; border-radius: 16px; }
+  .lock { background: #fff; border-radius: 16px; padding: 18px 20px; font-size: 20px; font-weight: 700; line-height: 1.5; }
+  .lock span { color: var(--c); }
+
+  /* S5 */
+  .hist { position: absolute; left: 100px; top: 236px; width: 400px; height: 600px; border-radius: 18px; overflow: hidden; background: #f7f5f2; }
+  .hist img { width: 400px; }
+  .arrow { position: absolute; left: 540px; top: 470px; font-size: 80px; color: #c9bfba; font-weight: 900; }
+  .file { position: absolute; left: 660px; right: 90px; top: 250px; background: #fff; border-radius: 18px; padding: 20px 26px; }
+  .file .fn { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 700; color: var(--mut); padding-bottom: 12px; border-bottom: 1px solid #eee; }
+  .file .fn .md { background: var(--c); color: #fff; border-radius: 8px; font-size: 14px; padding: 2px 8px; }
+  .file pre { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 16.5px; line-height: 1.6; color: #444; white-space: pre-wrap; margin-top: 12px; }
+  .file pre .h { color: var(--c); font-weight: 700; }
+  .json { position: absolute; left: 660px; top: 640px; display: flex; gap: 14px; }
+  .json div { background: #fff; border-radius: 14px; padding: 14px 20px; font-size: 19px; font-weight: 700; }
+
+  /* promo / marquee */
+  .brand { background: linear-gradient(135deg, #C20D5A 0%, #E8417F 100%); color: #fff; }
+  #promo .wrap { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 34px; }
+  #promo .row { display: flex; align-items: center; gap: 16px; }
+  #promo img { width: 74px; border-radius: 18px; box-shadow: 0 0 0 3px rgba(255,255,255,.6); }
+  #promo h2 { font-size: 40px; font-weight: 900; line-height: 1.1; } #promo .en { font-size: 15px; font-weight: 700; opacity: .9; letter-spacing: .03em; }
+  #promo p { font-size: 21px; font-weight: 700; margin-top: 18px; }
+  .wchips { display: flex; gap: 8px; margin-top: 12px; } .wchips span { font-size: 15px; font-weight: 700; padding: 2px 12px; border-radius: 99px; background: rgba(255,255,255,.22); }
+  #marquee .left { position: absolute; left: 90px; top: 0; bottom: 0; width: 640px; display: flex; flex-direction: column; justify-content: center; }
+  #marquee .left .row { display: flex; align-items: center; gap: 18px; }
+  #marquee .left img { width: 84px; border-radius: 22px; box-shadow: 0 0 0 4px rgba(255,255,255,.5); }
+  #marquee h2 { font-size: 64px; font-weight: 900; line-height: 1.15; margin-top: 22px; }
+  #marquee .left p { font-size: 26px; font-weight: 700; margin-top: 14px; opacity: .95; }
+  #marquee .wchips span { font-size: 20px; padding: 4px 16px; }
+  #marquee .right { position: absolute; right: 90px; top: 34px; width: 420px; display: grid; gap: 14px; }
+  #marquee .right img { width: 420px; border-radius: 16px; }
+  h1 { font-size: 60px; letter-spacing: 0; } .sub { font-size: 27px; }
+  .box h3 { font-size: 34px; } .box li { font-size: 21px; line-height: 1.55; } .box li { white-space: nowrap; }
+  #promo h2.enh { font-size: 33px; }
+  #marquee h2 { font-size: 60px; }
+  .note { font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+<section class="slide" id="s1">
+  <h1>Check the reviews before you order</h1>
+  <p class="sub">Matches Google reviews automatically: hygiene, taste, speed and service at a glance</p>
+  <div class="win shadow">
+    <div class="bar"><i></i><i></i><i></i><div class="url">Delivery app · Restaurant page</div><div class="ext"></div></div>
+    <div class="body">
+      <div class="shop">
+        <div class="hero">🥟</div>
+        <h2>阿明鍋貼 大安店</h2>
+        <div class="meta">Potstickers · Dumplings · Soup ｜ 25–35 min</div>
+        <div class="menu">
+          <div class="item"><div class="em">🥟</div><b>Signature potstickers (10)</b><span>$80</span></div>
+          <div class="item"><div class="em">🥢</div><b>Chive dumplings (10)</b><span>$75</span></div>
+          <div class="item"><div class="em">🍲</div><b>Hot and sour soup</b><span>$40</span></div>
+        </div>
+      </div>
+      <div class="panel"><img src="shots/el-top.png" /><img src="shots/el-verdict.png" style="width:384px;margin:6px 8px 0" /><img src="shots/el-dims-open.png" style="width:384px;margin:8px 8px 0" /></div>
+    </div>
+  </div>
+  <div class="note">Demo: restaurant and reviews are fictional. UI shown in Traditional Chinese.</div>
+</section>
+
+<section class="slide" id="s2">
+  <h1>Hygiene, taste, speed, service</h1>
+  <p class="sub">Reads the past year of Google reviews and picks out what matters before you order</p>
+  <div class="grid">
+    <div class="box hot"><h3>🧼 Hygiene</h3><ul><li>Roaches · bugs · hair</li><li>Stomach upset</li><li>Mold · undercooked</li></ul></div>
+    <div class="box"><h3>🍜 Taste</h3><ul><li>1–5 taste score</li><li>Must-order dishes</li><li>Dishes to skip</li></ul></div>
+    <div class="box hot"><h3>⏱ Speed</h3><ul><li>Prep and wait times</li><li>Peak-hour patterns</li><li>On-time delivery</li></ul></div>
+    <div class="box"><h3>🙂 Service</h3><ul><li>Staff attitude</li><li>Owner friendliness</li><li>Praise vs. complaints</li></ul></div>
+    <div class="box hot"><h3>📦 Delivery</h3><ul><li>Spills · packaging</li><li>Still hot on arrival?</li><li>Portion size</li></ul></div>
+    <div class="box"><h3>🕒 Past year</h3><ul><li>Skips old reviews</li><li>Newest first</li><li>Adjustable 3–24 months</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s3">
+  <h1>Never miss a hygiene red flag</h1>
+  <p class="sub">A keyword scan runs first, then the AI sums it up</p>
+  <div class="stack"><img class="shadow" src="shots/el-verdict.png" /><img class="shadow" src="shots/el-findings.png" /></div>
+  <div class="points">
+    <div class="pt"><div class="ic">⚠</div><div><h4>Keyword scan first</h4><p>Flags suspicious reviews even without a model</p>
+      <div class="chips"><span class="chip">Cockroach / rat</span><span class="chip">Bugs</span><span class="chip">Foreign object</span><span class="chip">Stomach upset</span><span class="chip">Mold</span><span class="chip">Undercooked</span></div></div></div>
+    <div class="pt"><div class="ic">🔍</div><div><h4>Check the original</h4><p>Expand any alert to read the review and its date, then judge for yourself</p></div></div>
+    <div class="pt"><div class="ic">⚖</div><div><h4>Reported, not ruled on</h4><p>Always phrased as “a reviewer said…”, for personal reference only</p></div></div>
+  </div>
+  <div class="note">Demo: restaurant and reviews are fictional. UI shown in Traditional Chinese.</div>
+</section>
+
+<section class="slide" id="s4">
+  <h1>Pick your model, use the plan you have</h1>
+  <p class="sub">Sign in with ChatGPT, or use an API key or a local model</p>
+  <div class="menuCard shadow">
+    <div class="opt on"><div class="lg">💬</div><div><b>ChatGPT subscription</b><small>Uses your ChatGPT plan and picks a model for you</small></div><span class="tg">Recommended</span></div>
+    <div class="opt"><div class="lg">🌐</div><div><b>Hand off to claude.ai</b><small>Fills in the summarized reviews; uses your Claude plan</small></div></div>
+    <div class="opt"><div class="lg">🔑</div><div><b>Claude · OpenAI · Gemini API</b><small>Your own key, pay per use</small></div></div>
+    <div class="opt"><div class="lg">🔀</div><div><b>OpenRouter</b><small>Hundreds of models to choose from</small></div></div>
+    <div class="opt"><div class="lg">💻</div><div><b>Ollama local models</b><small>Free; your data stays on your computer</small></div></div>
+  </div>
+  <div class="side4">
+    <img class="shadow" src="shots/el-store.png" />
+    <div class="lock shadow">🔒 Keys and logins <span>stay in your browser</span>. Requests go straight to the service you pick, with no relay server.</div>
+  </div>
+</section>
+
+<section class="slide" id="s5">
+  <h1>Your history stays on your device</h1>
+  <p class="sub">Browse, search, and export to Markdown or JSON</p>
+  <div class="hist shadow"><img src="shots/history.png" /></div>
+  <div class="arrow">→</div>
+  <div class="file shadow">
+    <div class="fn"><span class="md">MD</span>阿明鍋貼_大安店_2026-11-04.md</div>
+<pre><span class="h"># 阿明鍋貼 大安店｜評論摘要</span>
+- Google 地點：4.2★（1,286 則）
+- 評論範圍：近 12 個月
+
+**可以點但留意**｜衛生風險：中｜信心：中
+
+<span class="h">## 各面向</span>
+- **味道**：4.4/5｜鍋貼皮脆餡多，酸辣湯偏鹹
+- **速度**：3.1/5｜午餐尖峰常等 20 分鐘以上
+- **服務**：4.0/5｜老闆親切，尖峰時偶有忙亂</pre>
+  </div>
+  <div class="json"><div class="shadow">📦 Export all (JSON)</div><div class="shadow">🗑 Delete in one click</div></div>
+  <div class="note">Demo: restaurant and reviews are fictional. UI shown in Traditional Chinese.</div>
+</section>
+
+<section class="slide brand" id="promo">
+  <div class="wrap">
+    <div class="row"><img src="../icon-512.png" /><div><h2 class="enh">Delivery Review Radar</h2><div class="en">外送評論雷達</div></div></div>
+    <p>Check hygiene and reviews before you order</p>
+    <div class="wchips"><span>Hygiene</span><span>Taste</span><span>Speed</span><span>Service</span></div>
+  </div>
+</section>
+
+<section class="slide brand" id="marquee">
+  <div class="left">
+    <div class="row"><img src="../icon-512.png" /><div style="font-size:26px;font-weight:900">Delivery Review Radar<div style="font-size:17px;opacity:.9">外送評論雷達</div></div></div>
+    <h2>Check the reviews<br>before you order</h2>
+    <p>Matches Google reviews and lets AI sum them up</p>
+    <div class="wchips"><span>🧼 Hygiene</span><span>🍜 Taste</span><span>⏱ Speed</span><span>🙂 Service</span></div>
+  </div>
+  <div class="right"><img class="shadow" src="shots/el-verdict.png" /><div class="shadow" style="background:#fff;border-radius:16px;padding:12px"><img src="shots/el-dims.png" style="width:396px" /></div></div>
+</section>
+
+<script>
+  const show = () => document.querySelectorAll('.slide').forEach((s) => (s.hidden = `#${s.id}` !== (location.hash || '#s1')));
+  addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>

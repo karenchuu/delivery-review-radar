@@ -45,6 +45,8 @@ for (const c of cards) {
   if (h === '總結') await c.screenshot({ path: `${shots}/el-summary.png` });
   if (h === '差評重點') await c.screenshot({ path: `${shots}/el-complaints.png` });
 }
+// 截圖用的是假登入，抓不到模型清單：換成正常的「自動（建議）」顯示
+await page.evaluate(() => { const s = document.querySelector('#model'); s.classList.remove('hidden'); s.innerHTML = '<option>自動（建議）</option>'; document.querySelector('#cgBox').classList.add('hidden'); });
 await (await page.$('#storeCard')).screenshot({ path: `${shots}/el-store.png` });
 // 展開「速度」面向
 await page.click('[data-dim="speed"]'); await page.waitForTimeout(200);
@@ -54,12 +56,16 @@ await ctx.close();
 // 2) 輸出商店圖
 const b = await chromium.launch();
 const sizes = { s1: [1280, 800], s2: [1280, 800], s3: [1280, 800], s4: [1280, 800], s5: [1280, 800], promo: [440, 280], marquee: [1400, 560] };
-for (const [k, [w, h]] of Object.entries(sizes)) {
-  const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-  await p.goto(`file://${here}/slides.html#${k}`);
-  await p.waitForTimeout(400);
-  await p.screenshot({ path: `${out}/${k === 'promo' ? 'promo-440x280' : k === 'marquee' ? 'marquee-1400x560' : `screenshot-${k.slice(1)}-1280x800`}.png` });
-  await p.close();
+// 中文版輸出到 store/，英文版輸出到 store/en/（側邊欄截圖仍是實際的中文介面）
+fs.mkdirSync(`${out}/en`, { recursive: true });
+for (const [file, dir] of [['slides.html', out], ['slides.en.html', `${out}/en`]]) {
+  for (const [k, [w, h]] of Object.entries(sizes)) {
+    const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    await p.goto(`file://${here}/${file}#${k}`);
+    await p.waitForTimeout(400);
+    await p.screenshot({ path: `${dir}/${k === 'promo' ? 'promo-440x280' : k === 'marquee' ? 'marquee-1400x560' : `screenshot-${k.slice(1)}-1280x800`}.png` });
+    await p.close();
+  }
 }
 await b.close();
 console.log('done →', out);
