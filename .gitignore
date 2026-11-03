@@ -1,0 +1,4 @@
+node_modules/
+dist/
+store/src/shots/
+.DS_Store

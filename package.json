@@ -1,0 +1,15 @@
+{
+  "name": "delivery-review-radar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "pack": "bash scripts/pack.sh",
+    "store-images": "node store/src/capture.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.0"
+  },
+  "license": "AGPL-3.0-only",
+  "author": "Karen"
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>外送評論雷達 Delivery Review Radar｜隱私權政策</title>
+<style>
+  body { max-width: 760px; margin: 40px auto; padding: 0 20px; font: 16px/1.75 -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: #2a2522; }
+  h1 { font-size: 26px; color: #D70F64; } h2 { font-size: 19px; margin-top: 32px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; } td, th { border: 1px solid #e7e2de; padding: 8px 10px; text-align: left; vertical-align: top; } th { background: #faf6f3; }
+  .muted { color: #776f6a; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>外送評論雷達 Delivery Review Radar｜隱私權政策</h1>
+<p class="muted">生效日期：2026 年 11 月 4 日</p>
+
+<p>外送評論雷達（以下稱「本擴充」）是一個 Chrome 擴充功能，協助使用者在 foodpanda、Uber Eats 點餐前，查看店家在 Google 地圖上的評論摘要。本擴充<strong>沒有開發者自己的伺服器</strong>，不會把任何資料傳給開發者。</p>
+
+<h2>本擴充處理哪些資料</h2>
+<table>
+  <tr><th>資料</th><th>用途</th><th>存放與傳送</th></tr>
+  <tr><td>外送店家頁的店名、地址、菜單品項</td><td>找出 Google 地圖上的同一家店、統計評論提到的品項</td><td>在你的瀏覽器裡讀取，查詢 Google 地圖時會用到店名與地址</td></tr>
+  <tr><td>Google 地圖上的公開評論（星等、時間、內容）</td><td>整理衛生、味道、速度、服務摘要</td><td>送到<strong>你自己選擇</strong>的 AI 服務做摘要；摘要結果存在你的瀏覽器</td></tr>
+  <tr><td>你填入的 API 金鑰、ChatGPT 登入憑證</td><td>呼叫你選擇的 AI 服務</td><td>只存在你的瀏覽器（chrome.storage.local），只會送到對應的服務</td></tr>
+  <tr><td>設定與查詢紀錄</td><td>保存偏好、讓你回顧查過的店家</td><td>只存在你的瀏覽器</td></tr>
+</table>
+<p>本擴充不會讀取你在外送平台上的帳號資料、訂單、付款資訊或送達地址，也不會追蹤你的瀏覽紀錄。</p>
+
+<h2>資料會送到哪些第三方</h2>
+<p>只有在你使用相關功能時，資料才會直接從你的瀏覽器送到以下服務。各服務如何處理資料，依其隱私權政策：</p>
+<ul>
+  <li>Google 地圖、Google Places API（你自行填入金鑰時）：查詢店家與評論</li>
+  <li>你選擇的 AI 服務，例如 OpenAI / ChatGPT、Anthropic / Claude、Google Gemini、OpenRouter，或你本機的 Ollama：產生評論摘要</li>
+  <li>claude.ai、chatgpt.com：只有在你選擇「交給網頁版」時，才會把整理好的 prompt 填入輸入框，由你自己決定是否送出</li>
+</ul>
+
+<h2>不做的事</h2>
+<ul>
+  <li>不出售、不出租、不轉讓任何使用者資料</li>
+  <li>不放廣告，也沒有任何分析或追蹤程式</li>
+  <li>不把資料用在評論摘要以外的用途，也不會用於判斷信用或放貸</li>
+</ul>
+
+<h2>資料保存與刪除</h2>
+<p>查詢紀錄會一直保存在你的瀏覽器，直到你刪除。你可以在側邊欄的「紀錄」刪除單筆或全部紀錄，或在設定頁按「清除所有紀錄」。移除本擴充時，Chrome 會一併刪除它存的所有資料。</p>
+
+<h2>免責聲明</h2>
+<p>摘要內容來自第三方使用者的公開評論，經關鍵字比對與 AI 自動產生，可能有誤，不代表開發者意見，也不構成對任何店家衛生、食安或合法性的事實認定。本擴充與 foodpanda、Uber Eats、Google 及任何店家皆無關聯。</p>
+
+<h2>政策變更與聯絡方式</h2>
+<p>本政策有更新時會修改本頁，並更新上方的生效日期。如有問題，請來信：<strong>[你的聯絡信箱]</strong>，或到 GitHub 專案頁提出 issue。</p>
+</body>
+</html>

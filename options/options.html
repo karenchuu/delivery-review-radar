@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <title>外送評論雷達・設定</title>
+  <link rel="stylesheet" href="../ui/common.css" />
+  <style>
+    body { max-width: 760px; margin: 0 auto; padding: 18px 8px 60px; }
+    h1 { font-size: 20px; margin: 4px 12px 2px; } h2 { font-size: 15px; margin: 0 0 4px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .prov { border-top: 1px solid var(--line); padding: 10px 0; } .prov:first-of-type { border-top: 0; }
+    .prov .row { gap: 8px; margin-top: 6px; } .prov input, .prov select { flex: 1; } details .row select { flex: 1; }
+    .hint { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+    .save { position: sticky; bottom: 0; display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: var(--bg); border-top: 1px solid var(--line); }
+    #saved { color: var(--ok); font-size: 13px; }
+    .chk { display: flex; gap: 8px; align-items: center; color: var(--ink); font-size: 14px; } .chk input { width: auto; }
+  </style>
+</head>
+<body>
+  <h1>外送評論雷達・設定</h1>
+  <p class="muted small" style="margin:0 12px">所有金鑰與登入憑證只存在這台電腦的瀏覽器（chrome.storage.local），請求直接從瀏覽器送到各家 API。</p>
+
+  <section class="card">
+    <h2>預設模型</h2>
+    <label>總結用的模型供應商<select id="provider"></select></label>
+    <p class="hint">側邊欄也可以隨時切換。「交給 claude.ai / chatgpt.com」不需要任何金鑰：會把整理好的評論複製並開新分頁，用你網頁版的訂閱跑。</p>
+  </section>
+
+  <section class="card">
+    <h2>ChatGPT 訂閱登入</h2>
+    <div class="row gap"><button id="cgLogin" class="primary">Continue with ChatGPT</button><button id="cgLogout" class="ghost">登出</button><span id="cgStatus" class="small muted"></span></div>
+    <p class="hint">使用 OpenAI 官方的 Sign in with ChatGPT（開源 / 個人專案流程），推論會用你 ChatGPT 方案的額度。授權頁要勾選允許使用方案額度。此功能為預覽版，OpenAI 可能調整規則。</p>
+    <details style="margin-top:8px"><summary class="small muted">進階：指定模型（不填會自動選帳號可用的模型）</summary>
+      <div class="row gap"><select id="m_chatgpt"><option value="">自動（建議）</option></select><button data-list="chatgpt">重新整理清單</button></div><div class="row gap"><input id="c_chatgpt" class="hidden" placeholder="輸入模型 ID" /></div></details>
+  </section>
+
+  <section class="card">
+    <h2>API 金鑰</h2>
+    <p class="hint">Claude 的 Pro/Max 訂閱不能給第三方工具使用（Anthropic 條款），要用 Claude 請填 Console 的 API key，或選「交給 claude.ai」。</p>
+    <div id="provs"></div>
+  </section>
+
+  <section class="card">
+    <h2>Google 評論來源</h2>
+    <label>Google Places API key（選填，比對更準）<input id="k_google" type="password" placeholder="AIza…" /></label>
+    <p class="hint">需在 Google Cloud 啟用 Places API (New)。官方 API 每家店最多只給 5 則評論，所以預設還會開 Google 地圖頁面，依「最新」排序讀取評論。</p>
+    <div class="grid">
+      <label>評論來源<select id="source">
+        <option value="auto">自動（有 key 用 API 比對＋讀 Maps 頁）</option>
+        <option value="maps">只讀 Google Maps 頁面</option>
+        <option value="api">只用 Places API（最多 5 則）</option>
+      </select></label>
+      <label>讀 Maps 頁的方式<select id="scrapeWindow">
+        <option value="popup">開小視窗（較穩）</option>
+        <option value="tab">背景分頁（不打擾，但可能讀不到）</option>
+      </select></label>
+      <label title="範圍內不到 15 則時，會往前補到 15 則最新評論">只看多久內的評論（不到 15 則會往前補到 15 則）<select id="recencyMonths">
+        <option value="3">近 3 個月</option><option value="6">近 6 個月</option><option value="12">近 1 年</option><option value="24">近 2 年</option><option value="0">不限</option>
+      </select></label>
+      <label>最多讀幾則評論<input id="maxReviews" type="number" min="10" max="120" step="10" /></label>
+      <label>快取幾小時<input id="cacheHours" type="number" min="0" max="168" /></label>
+    </div>
+    <label class="chk" style="margin-top:12px"><input id="autoAnalyze" type="checkbox" /> 打開側邊欄且在店家頁時自動分析（預設關閉，只會把「查評論」按鈕亮起來提示）</label>
+  </section>
+
+  <section class="card">
+    <h2>本機紀錄</h2>
+    <p class="hint">每次查詢的總結都會永久存在這台電腦的瀏覽器裡（「快取幾小時」只決定多久內直接沿用、不重查）。側邊欄的「紀錄」可以瀏覽、搜尋、下載成 Markdown / JSON。移除擴充會一併刪除紀錄，重要的請先匯出。</p>
+  </section>
+
+  <section class="card">
+    <h2>免責聲明</h2>
+    <ul class="clean small" id="discList"></ul>
+  </section>
+
+  <div class="save"><button id="save" class="primary">儲存</button><button id="clearCache" class="ghost">清除所有紀錄</button><span id="saved"></span></div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
