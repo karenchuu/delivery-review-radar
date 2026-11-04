@@ -13,7 +13,9 @@
 
 > 非 foodpanda、Uber Eats 或 Google 官方工具。所有內容都是第三方評論的自動摘要，僅供個人參考，見[免責聲明](#免責聲明)。
 
-![](store/screenshot-1-1280x800.png)
+![使用示範](docs/demo.gif)
+
+實際操作錄影（約 26 秒，部分片段加速）。[下載 MP4](docs/demo.mp4)
 
 ## 功能
 

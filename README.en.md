@@ -15,7 +15,9 @@ Open the side panel on a foodpanda or Uber Eats restaurant page and the extensio
 
 The UI is in Traditional Chinese and is designed for restaurants in Taiwan.
 
-![](store/screenshot-1-1280x800.png)
+![Demo](docs/demo.en.gif)
+
+A real recording (about 26 seconds, some parts sped up). [Download the MP4](docs/demo.en.mp4)
 
 ## Features
 
