@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "pack": "bash scripts/pack.sh",
-    "store-images": "node store/src/capture.mjs"
+    "store-images": "node store/src/capture.mjs",
+    "demo": "bash scripts/build-demo.sh"
   },
   "devDependencies": {
     "jsdom": "^25.0.0"

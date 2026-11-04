@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>外送評論雷達 Live Demo</title>
+  <link rel="icon" href="icons/48.png" />
+  <style>
+    :root { --accent: #D70F64; --ink: #1f1f24; --muted: #6b6b76; --line: #e6e3ea; --bg: #f4f2f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif; color: var(--ink); background: var(--bg); }
+    .bar { display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: #fff; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .bar img { width: 28px; height: 28px; }
+    .bar b { font-size: 16px; }
+    .tag { font-size: 12px; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px; }
+    .bar .note { color: var(--muted); font-size: 13px; flex: 1; min-width: 220px; }
+    .bar button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+    .bar button:hover { border-color: var(--accent); color: var(--accent); }
+
+    .win { display: grid; grid-template-columns: 1fr 400px; height: calc(100vh - 53px); min-height: 640px; }
+    .page { overflow: auto; background: #fff; }
+    .side { border-left: 1px solid var(--line); background: #fff; position: relative; }
+    .side iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+    /* 虛構的外送平台店家頁（示意） */
+    .site { display: flex; align-items: center; gap: 10px; padding: 12px 24px; border-bottom: 1px solid var(--line); font-weight: 700; color: #444; }
+    .site .dot { width: 22px; height: 22px; border-radius: 6px; background: #ff8a3d; }
+    .site small { font-weight: 400; color: var(--muted); }
+    .hero { height: 170px; background: linear-gradient(120deg, #f6c08a, #e98b5d 60%, #c65d3b); position: relative; }
+    .hero span { position: absolute; right: 24px; bottom: 16px; font-size: 56px; }
+    .info { padding: 18px 24px 8px; }
+    .info h1 { margin: 0 0 4px; font-size: 26px; }
+    .meta { color: var(--muted); font-size: 14px; display: flex; gap: 14px; flex-wrap: wrap; }
+    .meta b { color: var(--ink); }
+    .menu { padding: 8px 24px 32px; }
+    .menu h2 { font-size: 18px; margin: 18px 0 10px; }
+    .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .item { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; gap: 12px; align-items: center; }
+    .item .e { font-size: 34px; width: 56px; height: 56px; display: grid; place-items: center; background: #fbf3ec; border-radius: 10px; }
+    .item b { display: block; }
+    .item small { color: var(--muted); }
+
+    .coach { position: absolute; left: -250px; top: 150px; width: 230px; background: var(--ink); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 13px; box-shadow: 0 6px 20px #0003; z-index: 2; }
+    .coach::after { content: ''; position: absolute; right: -8px; top: 18px; border: 8px solid transparent; border-right: 0; border-left-color: var(--ink); }
+    .coach.hide { display: none; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: 90vw; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 5; }
+    .toast.on { opacity: 1; }
+
+    @media (max-width: 860px) {
+      .win { grid-template-columns: 1fr; height: auto; }
+      .page { max-height: 420px; }
+      .side { height: 860px; border-left: 0; border-top: 1px solid var(--line); }
+      .coach { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <img src="icons/48.png" alt="" />
+    <b>外送評論雷達</b><span class="tag">Live Demo</span>
+    <span class="note">左邊是虛構的外送店家頁，右邊是擴充的側邊欄（實際程式碼）。店家與評論都是示範資料，不會連到外送平台、Google 或 AI。</span>
+    <button id="restart">重新開始</button>
+  </div>
+  <div class="win">
+    <div class="page">
+      <div class="site"><span class="dot"></span>外送平台 <small>（示意畫面）</small></div>
+      <div class="hero"><span>🥟</span></div>
+      <div class="info">
+        <h1>阿明鍋貼 大安店</h1>
+        <div class="meta"><span>⭐ <b>4.6</b>（500+）</span><span>🛵 25–35 分鐘</span><span>📍 台北市大安區光明路 88 號</span></div>
+      </div>
+      <div class="menu">
+        <h2>人氣精選</h2>
+        <div class="items">
+          <div class="item"><span class="e">🥟</span><div><b>招牌鍋貼（10 顆）</b><small>$80</small></div></div>
+          <div class="item"><span class="e">🥟</span><div><b>韭菜水餃（10 顆）</b><small>$75</small></div></div>
+          <div class="item"><span class="e">🍲</span><div><b>酸辣湯</b><small>$45</small></div></div>
+          <div class="item"><span class="e">🥛</span><div><b>豆漿</b><small>$30</small></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="coach" id="coach">打開外送店家頁時，側邊欄會自動帶出店名和地址。按右邊的<b>「查評論」</b>試試看 👉</div>
+      <iframe id="panel" src="panel.html" title="外送評論雷達側邊欄"></iframe>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const toast = (t) => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3500); };
+    addEventListener('message', (e) => {
+      if (!e.data?.rrDemo) return;
+      if (e.data.type === 'toast') toast(e.data.text);
+      if (e.data.type === 'done') document.getElementById('coach').classList.add('hide');
+    });
+    const panel = document.getElementById('panel');
+    panel.addEventListener('load', () => panel.contentDocument?.addEventListener('click', (e) => { if (e.target.closest?.('#analyze,#refresh')) document.getElementById('coach').classList.add('hide'); }));
+    document.getElementById('restart').onclick = () => { document.getElementById('coach').classList.remove('hide'); panel.src = 'panel.html?' + Date.now(); };
+  </script>
+</body>
+</html>
