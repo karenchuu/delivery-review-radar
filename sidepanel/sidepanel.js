@@ -278,12 +278,11 @@ function render(res) {
       <div class="row gap"><a class="btnlink" href="${esc(p.url)}" target="_blank">在 Google 地圖確認</a></div>
       <div class="small muted" style="margin-top:6px">可以修改上方店名（例如改成 Google 上的店名）或地址後再查一次${res.candidates?.length > 1 ? '，或在下方「不是這家？」選其他候選' : ''}。</div></section>` : '';
   const mapsFail = res.warnings?.some((w) => /Google 地圖讀取失敗/.test(w)) ? '<button class="primary retry" id="retryMaps" style="margin:0 12px 10px;width:calc(100% - 24px)">再查一次（重新讀取 Google 地圖）</button>' : '';
-  $('result').innerHTML = `${resumHtml}${lowMatch}${head}${opsHtml}${dimHtml}${placeHtml}
+  $('result').innerHTML = `${resumHtml}${lowMatch}${head}${opsHtml}${raHtml}${dimHtml}${placeHtml}
     ${res.warnings?.length ? `<div class="alert warn">${res.warnings.map(esc).join('<br>')}</div>${mapsFail}` : ''}
     ${findings || flagged ? `<section class="card"><h3>評論提到的衛生 / 食安問題</h3>${findings || ''}${findings && flagged ? '<details><summary>關鍵字命中的原文（可能誤判）</summary>' + flagged + '</details>' : flagged ? '<div class="small muted" style="margin-bottom:4px">關鍵字比對結果，可能誤判；不是的話按「✕ 誤判」移除。</div>' + flagged : ''}</section>` : ''}
     ${waiting ? `<section class="card"><h3>總結・差評重點・優點・推薦／避雷品項・外送相關</h3>${aiNote}</section>` : ''}
     ${ai.summary ? `<section class="card"><h3>總結</h3><div>${esc(ai.summary)}</div></section>` : ''}
-    ${raHtml}
     ${itemsHtml}
     ${list('優點', ai.top_praises, undefined, '評論沒有提到明顯優點')}
     ${list('差評重點', ai.top_complaints, (c) => `${esc(c.point || c)}${c.mentions ? ` <span class="muted small">×${c.mentions}</span>` : ''}`)}

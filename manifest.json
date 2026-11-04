@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "外送評論雷達 Delivery Review Radar",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "點外送前，自動比對店家的 Google 評論，整理衛生、味道、速度與服務。非 foodpanda、Uber Eats 或 Google 官方工具。",
   "icons": {
     "16": "icons/16.png",

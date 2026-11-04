@@ -79,7 +79,7 @@ async function scrapeMaps(url, settings, store = {}, slow = 1, mode = 'name') {
     const res = await Promise.race([job, sleep(75000 * slow).then(() => ({ ok: false, error: '讀取 Google 地圖評論逾時' }))]);
     if (res?.place) {
       const tab = await chrome.tabs.get(tabId).catch(() => null);
-      const mm = (tab?.url || res.place.url || '').match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || (tab?.url || '').match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      const mm = (tab?.url || res.place.url || '').match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);  // 只用地點座標；@lat,lng 是地圖視窗中心，會算出錯誤距離
       if (mm) Object.assign(res.place, { lat: +mm[1], lng: +mm[2] });
       if (tab?.url) res.place.url = tab.url;
     }

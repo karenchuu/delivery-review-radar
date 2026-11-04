@@ -26,7 +26,8 @@
   // 門牌關鍵：「新北市中和區連城路452-1號」→ { street: '連城路', no: '452' }
   const CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
   // 與 lib/match.js 的 normAddr 相同
-  const norm = (t) => (t || '').normalize('NFKC').replace(/\s+/g, '').replace(/臺/g, '台')
+  const V = { 洲: '州', 峯: '峰', 裏: '裡', 双: '雙', 舘: '館', 鬥: '斗', 陞: '升', 份: '分' };
+  const norm = (t) => (t || '').normalize('NFKC').replace(/\s+/g, '').replace(/臺/g, '台').replace(/[洲峯裏双舘鬥陞份]/g, (c) => V[c])
     .replace(/^(台灣)?\d{3,6}/, '').replace(/^台灣/, '')
     .replace(/([區鄉鎮市])[一-龥]{1,3}[里村](?=[一-龥]{1,8}(路|街|大道))/, '$1')
     .replace(/(\d{1,2})段/g, (_, n) => (+n <= 10 ? CN[+n] : n) + '段').replace(/(\d+)之(\d+)號/g, '$1-$2號');

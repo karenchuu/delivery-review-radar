@@ -150,6 +150,7 @@ test('地址正規化：2段＝二段、郵遞區號與里名不影響', async (
   const m = scoreCandidate({ name: '晨間廚房 (永和秀朗店)', address: '新北市永和區秀林里秀朗路2段80號' }, { name: '晨間廚房早午餐永和秀朗店', address: '234新北市永和區秀林里秀朗路二段80號' });
   assert.equal(m.addrMatch, 1); assert.equal(m.cityOk, true);
   assert.equal(scoreCandidate({ name: 'A', address: '新北市中和區連城路452-1號' }, { name: 'A', address: '235新北市中和區連城路452之1號' }).addrMatch, 1);
+  assert.equal(scoreCandidate({ name: "A", address: "10090臺北市中正區文盛里汀州路三段119號" }, { name: "A", address: "台北市中正區汀洲路三段119號" }).addrMatch, 1); // 州/洲 異體字
   assert.equal(scoreCandidate({ name: 'A', address: '新北市永和區秀朗路二段80號' }, { name: 'A', address: '新北市永和區秀朗路二段82號' }).addrMatch, 0.5);
 });
 
