@@ -1,9 +1,10 @@
 import { getSettings } from './lib/settings.js';
+import { t } from './lib/i18n.js';
 import { ageDays, withinMonths } from './lib/age.js';
 import { searchPlaces, placeDetails, mapsUrl, geocode, nearbyFood } from './lib/places.js';
 import { rankCandidates, scoreCandidate, confidence, cleanAddress } from './lib/match.js';
 import { scanAll, scanReview, scanDims, dimTags, stats, scanOps, otherNegatives, menuMentions, OPS_RULES } from './lib/keywords.js';
-import { SYSTEM, buildPrompt, parseJson, handoffPrompt } from './lib/prompt.js';
+import { system, buildPrompt, parseJson, handoffPrompt } from './lib/prompt.js';
 import { complete, modelOptions, resolveModel, PROVIDERS } from './lib/llm.js';
 import { startSignIn, handleCallback, signOut, getAuth } from './lib/chatgpt-auth.js';
 
@@ -74,9 +75,9 @@ async function scrapeMaps(url, settings, store = {}, slow = 1, mode = 'name') {
         if (i % 3 === 2) await inject();
         try { return await chrome.tabs.sendMessage(tabId, { type: 'RR_SCRAPE', opts: { max: settings.maxReviews, maxAgeDays: settings.recencyMonths ? Math.round(settings.recencyMonths * 30.4) : 0, minRecent: settings.recencyMin, fillTo: settings.recencyFill, name: store.name, address: store.address, slow, mode } }); } catch { await sleep(500); }
       }
-      return { ok: false, error: 'Google 地圖頁面沒有回應' };
+      return { ok: false, error: t('Google 地圖頁面沒有回應') };
     })();
-    const res = await Promise.race([job, sleep(75000 * slow).then(() => ({ ok: false, error: '讀取 Google 地圖評論逾時' }))]);
+    const res = await Promise.race([job, sleep(75000 * slow).then(() => ({ ok: false, error: t('讀取 Google 地圖評論逾時') }))]);
     if (res?.place) {
       const tab = await chrome.tabs.get(tabId).catch(() => null);
       const mm = (tab?.url || res.place.url || '').match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);  // 只用地點座標；@lat,lng 是地圖視窗中心，會算出錯誤距離
@@ -138,7 +139,7 @@ async function analyze(store, opts = {}) {
   let mapsFailed = false;
 
   if (useApi) {
-    progress('用 Google Places 比對店家…');
+    progress(t('用 Google Places 比對店家…'));
     // 外送頁沒給座標（Uber Eats 常見）時，先用地址定位，搜尋才會限定在附近、距離也能參與比對
     if (store.lat == null && store.address) {
       const g = await geocode(s.keys.google, store.address).catch(() => null);
@@ -147,7 +148,7 @@ async function analyze(store, opts = {}) {
     candidates = rankCandidates(store, await searchPlaces(s.keys.google, store));
     // 找不到同名店家：列出這個地址附近的店，讓使用者挑（外送店名常和 Google 上不同）
     if (!placeId && !(candidates[0]?.match.score >= 0.5 && candidates[0]?.match.nameSim >= 0.5) && store.lat != null) {
-      progress('Google 上找不到同名店家，改找這個地址附近的店…');
+      progress(t('Google 上找不到同名店家，改找這個地址附近的店…'));
       const near = await nearbyFood(s.keys.google, store).catch(() => []);
       const ids = new Set(candidates.map((c) => c.id));
       candidates = rankCandidates(store, [...candidates, ...near.filter((p) => !ids.has(p.id))]);
@@ -165,18 +166,18 @@ async function analyze(store, opts = {}) {
   }
 
   if (useMaps) {
-    progress('開啟 Google 地圖，依最新排序讀取評論…');
+    progress(t('開啟 Google 地圖，依最新排序讀取評論…'));
     // 第一次常因 Google 地圖冷啟動載入慢而失敗：最多自動重試 3 次，每次多等一點（「找不到相符的店」不重試）
     const tryScrape = (url, mode) => scrapeMaps(url, s, store, 1 + (opts.attempt || 0) * 0.5, mode);
     const trusted = placeUrl || place?.id; // 使用者指定的或 Places API 已確認的地點
     let r = await tryScrape(placeUrl || mapsUrl(store, place?.id), trusted ? 'url' : 'name');
     // 店名對不上：改用地址找門牌相同的店（外送平台的店名常和 Google 上不同）
     if (r?.reason === 'nomatch' && store.address) {
-      progress('Google 上找不到同名店家，改用地址找同門牌的店…');
+      progress(t('Google 上找不到同名店家，改用地址找同門牌的店…'));
       const r2 = await tryScrape(`https://www.google.com/maps/search/${encodeURIComponent(`${store.address} 餐廳`)}?hl=zh-TW`, 'address');
       if (r2?.ok) {
         r = r2;
-        if (scoreCandidate(store, r2.place || {}).nameSim < 0.9) warnings.push(`Google 上的店名和外送平台不同：外送是「${store.name}」，同一個門牌在 Google 上是「${r2.place?.name}」，請確認是同一家`);
+        if (scoreCandidate(store, r2.place || {}).nameSim < 0.9) warnings.push(t('Google 上的店名和外送平台不同：外送是「{a}」，同一個門牌在 Google 上是「{b}」，請確認是同一家', { a: store.name, b: r2.place?.name }));
       } else if (!place) {
         const seenUrl = new Set();
         const options = [...(r.options || []), ...(r2?.options || [])].filter((o) => o.url && !seenUrl.has(o.url) && seenUrl.add(o.url));
@@ -189,14 +190,14 @@ async function analyze(store, opts = {}) {
       place.matchedBy = r.matchedBy;
       const seen = new Set(reviews.map((x) => x.text.slice(0, 60)));
       reviews.push(...r.reviews.filter((x) => !seen.has(x.text.slice(0, 60))));
-      if (r.warning) warnings.push(r.warning);
+      if (r.warning) warnings.push(t(r.warning));
     } else {
       mapsFailed = true;
-      if (!place) throw Object.assign(new Error(`Google 地圖讀取失敗：${r?.error || '未知錯誤'}`), { retry: true });
-      warnings.push(`Google 地圖讀取失敗（${r?.error || '未知錯誤'}），目前只有 Places API 的 ${reviews.length} 則評論。請再按一次「查評論」`);
+      if (!place) throw Object.assign(new Error(t('Google 地圖讀取失敗：{e}', { e: t(r?.error || '未知錯誤') })), { retry: true });
+      warnings.push(t('Google 地圖讀取失敗（{e}），目前只有 Places API 的 {n} 則評論。請再按一次「查評論」', { e: t(r?.error || '未知錯誤'), n: reviews.length }));
     }
   }
-  if (!place) throw new Error(warnings.join('；') || '找不到 Google 地點');
+  if (!place) throw new Error(warnings.join(t('；')) || t('找不到 Google 地點'));
   place.match.level = confidence(place.match.score);
 
   const all = reviews.map((r) => ({ ...r, ageDays: ageDays(r.publishTime || r.date) }));
@@ -231,12 +232,12 @@ async function summarize(s, data) {
   const base = { ...rest, previous: prev, provider: s.provider, model: s.models[s.provider] || '', summarizedAt: Date.now() };
   let result;
   if (PROVIDERS[s.provider]?.needs === 'handoff') result = { ...base, handoff: { provider: s.provider, prompt: handoffPrompt(ctx) } };
-  else if (!ctx.reviews?.length) result = { ...base, ai: { verdict: null, summary: '沒有取得任何評論，無法判斷。', confidence: '低' } };
+  else if (!ctx.reviews?.length) result = { ...base, ai: { verdict: null, summary: t('沒有取得任何評論，無法判斷。'), confidence: '低' } };
   else {
     // 先把不需要模型的部分送給側邊欄顯示，AI 區塊顯示「產生中」
     chrome.runtime.sendMessage({ type: 'RR_PARTIAL', result: { ...base, pending: true } }).catch(() => {});
-    progress(`請 ${PROVIDERS[s.provider].label}${base.model ? ` ${base.model}` : ''} 整理重點…`);
-    const text = await complete(s, SYSTEM, buildPrompt(ctx));
+    progress(t('請 {p} 整理重點…', { p: `${t(PROVIDERS[s.provider].label)}${base.model ? ` ${base.model}` : ''}` }));
+    const text = await complete(s, system(), buildPrompt(ctx));
     result = { ...base, ai: parseJson(text) };
   }
   await chrome.storage.local.set({ [data.key]: result });
@@ -285,7 +286,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       return run((async () => {
         const k = `pending:${msg.key}`;
         const data = (await chrome.storage.local.get(k))[k];
-        if (!data) throw new Error('確認逾時，請重新查詢');
+        if (!data) throw new Error(t('確認逾時，請重新查詢'));
         await chrome.storage.local.remove(k);
         const res = await summarize(await getSettings(), { ...data, place: { ...data.place, confirmedByUser: true } });
         if (msg.tabId) setBadge(msg.tabId, res.ai?.verdict, true);
@@ -294,7 +295,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     case 'RR_RESUMMARIZE':
       return run((async () => {
         const data = (await chrome.storage.local.get(msg.key))[msg.key];
-        if (!data?.reviews) throw new Error('找不到這筆紀錄的評論資料，請重新查詢');
+        if (!data?.reviews) throw new Error(t('找不到這筆紀錄的評論資料，請重新查詢'));
         const res = await summarize(await getSettings(), data);
         if (msg.tabId) setBadge(msg.tabId, res.ai?.verdict, true);
         return { result: res };
@@ -303,7 +304,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       // 使用者標記關鍵字誤判：移除該則的衛生標記，重算統計後存回紀錄
       return run((async () => {
         const data = (await chrome.storage.local.get(msg.key))[msg.key];
-        if (!data) throw new Error('找不到這筆紀錄');
+        if (!data) throw new Error(t('找不到這筆紀錄'));
         data.reviews = data.reviews.map((r) => (r.id === msg.reviewId ? { ...r, hygiene: null, hygieneDismissed: true } : r));
         data.scan = scanAll(data.reviews.map((r) => (r.hygieneDismissed ? { ...r, text: '' } : r)));
         await chrome.storage.local.set({ [msg.key]: data });

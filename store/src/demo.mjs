@@ -28,7 +28,7 @@ const raw = [
 
 const MENU = ['招牌鍋貼（10 顆）', '韭菜水餃（10 顆）', '酸辣湯', '豆漿'];
 
-export function demoResult({ name = '阿明鍋貼 大安店', at = Date.now() } = {}) {
+export function demoResult({ name = '阿明鍋貼 大安店', at = Date.now(), lang = 'zh' } = {}) {
   const reviews = raw.map(([rating, date, text], i) => ({ id: `d${i}`, author: `使用者 ${i + 1}`, rating, date, text, via: 'newest', hygiene: scanReview(text, rating), dims: dimTags(text) }));
   const scan = scanAll(reviews);
   return {
@@ -54,8 +54,28 @@ export function demoResult({ name = '阿明鍋貼 大安店', at = Date.now() } 
       delivery_notes: '湯品建議另外加封膜；尖峰時段預留 30 分鐘以上。',
       summary: '整體口味評價好，鍋貼是多數人推薦的品項。近一年有兩則評論提到衛生相關狀況（頭髮、腸胃不適），屬於單一事件，沒有多人重複提到。主要抱怨集中在尖峰出餐慢。',
     },
+    ...(lang === 'en' ? { ai: AI_EN } : {}),
   };
 }
+
+// 英文介面用的示範 AI 結果（列舉值維持中文，介面會翻譯）
+const AI_EN = {
+  verdict: '可以點但留意', biggest_issue: 'Slow at lunch rush', operations: { alert: false, summary: '', review_idx: [] }, hygiene_risk: '中', one_liner: 'Potstickers get lots of praise; one recent review found a hair', confidence: '中',
+  hygiene_findings: [
+    { issue: 'Foreign object (hair)', detail: 'A reviewer says they found a hair in the dumplings', when: '2 個月前', rating: 2, review_index: 0 },
+    { issue: 'Stomach upset', detail: 'One reviewer felt unwell that night but was not sure this store was the cause', when: '7 個月前', rating: 2, review_index: 1 },
+  ],
+  dimensions: {
+    taste: { score: 4.4, summary: 'Crispy, juicy potstickers; hot and sour soup is salty', pos: 11, neg: 3 },
+    speed: { score: 3.1, summary: 'Often 20+ minutes at lunch rush', pos: 1, neg: 5 },
+    service: { score: 4.0, summary: 'Friendly owner, a bit hectic at peak times', pos: 5, neg: 2 },
+  },
+  top_complaints: [{ point: 'Slow at peak times', mentions: 5 }, { point: 'Hot and sour soup too salty', mentions: 2 }, { point: 'Soup sometimes spills in delivery', mentions: 1 }],
+  top_praises: ['Crispy potstickers with juicy filling', 'Good value', 'The owner remembers regulars'],
+  recommended_items: ['招牌鍋貼 (signature potstickers)', '韭菜水餃 (chive dumplings)'], avoid_items: ['酸辣湯 (several say it is too salty)'],
+  delivery_notes: 'Ask for soups to be sealed; allow 30+ minutes at peak times.',
+  summary: 'Taste gets good reviews overall, and the potstickers are what most people recommend. Two reviews in the past year mention hygiene-related problems (a hair, stomach upset); each is a single incident that no one else repeats. Most complaints are about slow service at peak times.',
+};
 
 const other = (name, verdict, scores, one, days, lvl = 0) => ({
   key: `cache:ubereats:demo-${name}`, at: Date.now() - days * 86400e3, provider: 'chatgpt', model: '',

@@ -21,6 +21,14 @@
   <p class="muted small" style="margin:0 12px">所有金鑰與登入憑證只存在這台電腦的瀏覽器（chrome.storage.local），請求直接從瀏覽器送到各家 API。</p>
 
   <section class="card">
+    <h2>介面語言</h2>
+    <label>介面語言 / Language<select id="lang">
+      <option value="auto">跟隨瀏覽器</option><option value="zh">繁體中文</option><option value="en">English</option>
+    </select></label>
+    <p class="hint">英文介面下，AI 總結也會用英文寫。</p>
+  </section>
+
+  <section class="card">
     <h2>預設模型</h2>
     <label>總結用的模型供應商<select id="provider"></select></label>
     <p class="hint">側邊欄也可以隨時切換。「交給 claude.ai / chatgpt.com」不需要任何金鑰：會把整理好的評論複製並開新分頁，用你網頁版的訂閱跑。</p>

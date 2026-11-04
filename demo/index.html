@@ -57,8 +57,8 @@
 <body>
   <div class="bar">
     <img src="icons/48.png" alt="" />
-    <b>外送評論雷達</b><span class="tag">Live Demo</span>
-    <span class="note">左邊是虛構的外送店家頁，右邊是擴充的側邊欄（實際程式碼）。店家與評論都是示範資料，不會連到外送平台、Google 或 AI。</span>
+    <b id="brand">外送評論雷達</b><span class="tag">Live Demo</span>
+    <span class="note" id="note">左邊是虛構的外送店家頁，右邊是擴充的側邊欄（實際程式碼）。店家與評論都是示範資料，不會連到外送平台、Google 或 AI。</span>
     <button id="restart">重新開始</button>
   </div>
   <div class="win">
@@ -90,8 +90,17 @@
     addEventListener('message', (e) => {
       if (!e.data?.rrDemo) return;
       if (e.data.type === 'toast') toast(e.data.text);
+      if (e.data.type === 'lang') setStageLang(e.data.en);
       if (e.data.type === 'done') document.getElementById('coach').classList.add('hide');
     });
+    const EN = {
+      note: 'Left: a fictional delivery store page. Right: the extension side panel (real code). The store and reviews are demo data; nothing is sent to delivery apps, Google or any AI.',
+      coach: 'When you open a delivery store page, the side panel picks up its name and address. Try <b>"Check reviews"</b> on the right 👉',
+      restart: 'Start over', brand: 'Delivery Review Radar',
+    };
+    const ZH = {};
+    for (const id of Object.keys(EN)) ZH[id] = document.getElementById(id).innerHTML;
+    const setStageLang = (en) => { for (const id of Object.keys(EN)) document.getElementById(id).innerHTML = en ? EN[id] : ZH[id]; document.documentElement.lang = en ? 'en' : 'zh-Hant'; };
     const panel = document.getElementById('panel');
     panel.addEventListener('load', () => panel.contentDocument?.addEventListener('click', (e) => { if (e.target.closest?.('#analyze,#refresh')) document.getElementById('coach').classList.add('hide'); }));
     document.getElementById('restart').onclick = () => { document.getElementById('coach').classList.remove('hide'); panel.src = 'panel.html?' + Date.now(); };

@@ -13,7 +13,7 @@ Open the side panel on a foodpanda or Uber Eats restaurant page and the extensio
 
 > Not an official foodpanda, Uber Eats or Google tool. Everything it shows is an automated summary of third-party reviews, for personal reference only. See the [Disclaimer](#disclaimer).
 
-The UI is in Traditional Chinese and is designed for restaurants in Taiwan.
+The UI is available in English and Traditional Chinese, and it is designed for restaurants in Taiwan.
 
 ![Demo](docs/demo.en.gif)
 
@@ -21,6 +21,7 @@ A real recording (about 26 seconds, some parts sped up). [Download the MP4](docs
 
 ## Features
 
+- **English or Chinese UI**: Switch with the EN / 中文 button at the top of the side panel, or in Settings. It follows your browser language by default. With the English UI, AI summaries are written in English too
 - **Restaurant matching**: Compares name, city, street address and distance. If no restaurant has a similar name, it searches by address for the same street number. If the address doesn't match either, it asks you to confirm before writing a summary
 - **Hygiene alerts**: Cockroaches, bugs, hair or other foreign objects, stomach problems, mold, undercooked food. A context-aware keyword scan runs first (it skips negations like "no cockroaches"), then the AI reads each review. Keyword false positives can be removed with one click
 - **Four dimensions**: Hygiene, taste, speed and service, each scored 1–5, with the biggest problem called out at the top
