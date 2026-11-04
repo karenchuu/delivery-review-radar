@@ -17,7 +17,7 @@ The UI is available in English and Traditional Chinese, and it is designed for r
 
 ![Demo](docs/demo.en.gif)
 
-A real recording (about 26 seconds, some parts sped up). [Download the MP4](docs/demo.en.mp4)
+A walkthrough of the English UI with demo data (about 33 seconds). [Download the MP4](docs/demo.en.mp4)
 
 ## Features
 
