@@ -140,6 +140,8 @@
     const name = h1 || best.name || titleName;
     const address = cleanAddress((best.address && /[市縣]/.test(best.address) ? best.address : null) || domAddress(doc, h1El) || best.address);
     const storeId = (u.pathname.match(/\/(?:restaurant|shop|darkstore|store)\/([^/]+)(?:\/([^/?#]+))?/) || []).slice(1).filter(Boolean).join('/') || null;
+    // 不是店家頁（首頁、搜尋頁）時不要帶出 h1 的促銷文字當店名
+    if (!isStore) return { platform, isStore, url: u.origin + u.pathname, storeId: null, name: null, address: null, lat: null, lng: null, source: 'dom', menu: [] };
     return { platform, isStore, url: u.origin + u.pathname, storeId, name: name || null, address: address || null, lat: best.lat || null, lng: best.lng || null, source: best.name ? 'structured' : 'dom', menu: [...menu].filter((m) => m !== (best.name || name)) };
   }
 

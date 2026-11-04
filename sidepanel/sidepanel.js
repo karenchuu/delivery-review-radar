@@ -232,7 +232,7 @@ function render(res) {
     dimCells.push(cell(k, d.icon, t(d.label), value, cls, `👍 ${a.pos ?? loc.pos.length}　👎 ${a.neg ?? loc.neg.length}`, res.pending ? t('AI 評分產生中…') : a.summary));
   }
   const worst = worstDimension(res.dims, res.ai);
-  const worstText = ai.biggest_issue || (worst ? `${t(worst.label)}${worst.score != null ? ` ${worst.score.toFixed(1)}/5` : t('偏負面')}${t('（👎 {n} 則）', { n: worst.neg })}` : '');
+  const worstText = ai.biggest_issue || (worst ? `${t(worst.label)}${worst.score != null ? ` ${worst.score.toFixed(1)}/5` : (getLang() === 'en' ? ' ' : '') + t('偏負面')}${t('（👎 {n} 則）', { n: worst.neg })}` : '');
   const worstHtml = worstText ? `<div class="worst">${t('最大問題：')}<b>${esc(worstText)}</b></div>` : '';
   const othersHtml = res.others?.length ? `<button class="others" data-dim="other">${t('另有 {n} 則低分評論沒對到面向，點開看', { n: res.others.length })}</button>` : '';
   const dimHtml = `<section class="card"><h3>${t('四個面向')}${res.ai ? '' : res.pending ? t('（先顯示本機關鍵字統計，AI 評分產生中）') : t('（本機關鍵字統計）')}</h3>${worstHtml}<div class="dims">${dimCells.join('')}</div>${othersHtml}<div id="dimDetail"></div></section>`;
