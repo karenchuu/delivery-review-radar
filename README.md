@@ -1,91 +1,93 @@
-# 外送評論雷達 Delivery Review Radar
+# Delivery Review Radar (外送評論雷達)
 
-**中文** | [English](README.en.md)
+**English** | [繁體中文](README.zh-TW.md)
 
-點外送前，自動比對店家的 Google 評論，整理衛生、味道、速度與服務。
+Before you order delivery, check what Google reviews say about the restaurant's hygiene, taste, speed and service.
 
-在 foodpanda 或 Uber Eats 的店家頁打開側邊欄，擴充會依序做這些事：
+Open the side panel on a foodpanda or Uber Eats restaurant page and the extension will:
 
-1. 抓出店名、地址和菜單
-2. 比對到 Google 地圖上的同一家店
-3. 依「最新」排序讀取近一年的評論（不到 15 則時往前補到最新 15 則）
-4. 用你選的模型整理重點
+1. Extract the restaurant's name, address and menu
+2. Find the same restaurant on Google Maps
+3. Read reviews from the past year, newest first (if there are fewer than 15, it fills up with older ones until there are 15)
+4. Summarize the key points with the model you choose
 
-> 非 foodpanda、Uber Eats 或 Google 官方工具。所有內容都是第三方評論的自動摘要，僅供個人參考，見[免責聲明](#免責聲明)。
+> Not an official foodpanda, Uber Eats or Google tool. Everything it shows is an automated summary of third-party reviews, for personal reference only. See the [Disclaimer](#disclaimer).
 
-![使用示範](docs/demo.gif)
+The UI is available in English and Traditional Chinese, and it is designed for restaurants in Taiwan.
 
-實際操作錄影（約 26 秒，部分片段加速）。[下載 MP4](docs/demo.mp4)
+![Demo](docs/demo.en.gif)
 
-## 功能
+A walkthrough of the English UI with demo data (about 33 seconds). [Download the MP4](docs/demo.en.mp4)
 
-- **中英文介面**：側邊欄右上角按「EN／中文」切換，設定頁也能選；預設跟隨瀏覽器語言。英文介面下，AI 總結也會用英文寫
-- **店家比對**：同時比對店名、縣市、門牌和距離。店名對不上時改用地址找門牌相同的店；門牌也對不上時，會先請你確認，確認後才產生總結
-- **衛生警示**：蟑螂、吃到蟲、頭髮異物、拉肚子、發霉、沒熟。先用關鍵字掃過（會看上下文、排除否定句），再交給 AI 逐則判斷；關鍵字誤判可以一鍵移除
-- **四個面向**：衛生、味道、速度、服務，各面向 1–5 分，並直接標出最大的問題
-- **營運警示**：一店多名、已關店仍接單、謊報出餐
-- **品項統計**：對照外送頁的菜單，看哪些菜被誇、哪些被罵（不需要模型）
-- **只看近 N 個月**：依最新排序，預設 12 個月；範圍內不到 15 則時往前補到最新 15 則，可調 3、6、24 個月或不限
-- **推薦與避雷品項**：左右並排，一眼看出該點什麼、該避開什麼
-- **先顯示再總結**：本機統計先出來，AI 總結的區塊顯示「產生中」
-- **自動重新查詢**：Google 地圖沒載入成功時，自動重新查詢最多 3 次
-- **換模型不重查**：沿用已讀到的評論，直接用新模型重新總結，舊的總結也會保留
-- **本機紀錄**：可搜尋，也能匯出成 Markdown 或 JSON
+## Features
 
-## 模型
+- **English or Chinese UI**: Switch with the EN / 中文 button at the top of the side panel, or in Settings. It follows your browser language by default. With the English UI, AI summaries are written in English too
+- **Restaurant matching**: Compares name, city, street address and distance. If no restaurant has a similar name, it searches by address for the same street number. If the address doesn't match either, it asks you to confirm before writing a summary
+- **Hygiene alerts**: Cockroaches, bugs, hair or other foreign objects, stomach problems, mold, undercooked food. A context-aware keyword scan runs first (it skips negations like "no cockroaches"), then the AI reads each review. Keyword false positives can be removed with one click
+- **Four dimensions**: Hygiene, taste, speed and service, each scored 1–5, with the biggest problem called out at the top
+- **Operations alerts**: One kitchen listed under several restaurant names, restaurants that keep taking orders after closing, orders marked ready when they aren't
+- **Recommended and avoid**: Dishes to order and dishes to skip, shown side by side
+- **Menu item stats**: Matches the delivery page's menu against the reviews to show which dishes get praised or criticized (no model needed)
+- **Recent reviews only**: The past 12 months by default, newest first, filled up to 15 if there are too few. Adjustable to 3, 6 or 24 months, or no limit
+- **Local stats first**: Local statistics appear right away while the AI sections show "generating"
+- **Automatic retry**: If Google Maps doesn't load, it re-runs the query automatically, up to 3 times
+- **Switch models without re-fetching**: Re-summarize the reviews already collected with a different model; earlier summaries are kept
+- **Local history**: Searchable, exportable to Markdown or JSON
 
-模型清單從各家的 `/models` API 即時取得，選單預設「自動」，會挑最新的快速級模型（mini、flash、haiku）。
+## Models
 
-| 選項 | 費用 | 說明 |
+Model lists come live from each provider's `/models` API. The dropdown defaults to "Auto", which picks the newest fast model (mini, flash, haiku).
+
+| Option | Cost | Notes |
 |---|---|---|
-| ChatGPT 訂閱（Sign in with ChatGPT） | 用 ChatGPT 方案額度 | OpenAI 官方的開源／個人專案流程，目前是預覽版 |
-| 交給 claude.ai / chatgpt.com | 用你的網頁版訂閱 | 開新分頁，自動把 prompt 填進輸入框，你自己按送出 |
-| Claude、OpenAI、Gemini、OpenRouter API | 按用量計費 | 自己的 API 金鑰 |
-| Ollama | 免費 | 本機模型，資料不會離開你的電腦 |
+| ChatGPT subscription (Sign in with ChatGPT) | Uses your ChatGPT plan | OpenAI's official flow for open-source and personal projects, currently in preview |
+| Hand off to claude.ai / chatgpt.com | Uses your web subscription | Opens a new tab and fills the prompt into the input box; you press send |
+| Claude, OpenAI, Gemini, OpenRouter API | Pay per use | Your own API key |
+| Ollama | Free | Local models; your data never leaves your computer |
 
-Claude 的 Pro／Max 訂閱依 Anthropic 條款不能給第三方工具使用，所以要用 Claude 只能填 API key，或選「交給 claude.ai」。
+Anthropic's terms don't allow Claude Pro / Max subscriptions to be used in third-party tools, so to use Claude you either add an API key or choose "Hand off to claude.ai".
 
-## 安裝（開發版）
+## Install (development build)
 
-1. Chrome 打開 `chrome://extensions`，開啟右上角的「開發人員模式」
-2. 點「載入未封裝項目」，選這個資料夾
-3. 到 foodpanda 或 Uber Eats 的店家頁，點工具列上的雷達圖示打開側邊欄
-4. 偵測到店家時「查評論」按鈕會發光，按下去開始分析（預設不會自動查，可在設定頁打開）
+1. In Chrome, go to `chrome://extensions` and turn on "Developer mode" (top right)
+2. Click "Load unpacked" and select this folder
+3. Open a restaurant page on foodpanda or Uber Eats and click the radar icon in the toolbar to open the side panel
+4. When a restaurant is detected, the "查評論" (check reviews) button glows. Click it to start. Automatic analysis is off by default and can be turned on in Settings
 
-## 開發
+## Development
 
 ```bash
-npm install            # 只有測試要用的 jsdom
-npm test               # 店家擷取、比對、關鍵字、時間範圍等單元測試
-npm run pack           # 產生 dist/delivery-review-radar-<版本>.zip，用來上架
-npm run store-images   # 重新產生商店截圖與宣傳圖（需要 Playwright）
+npm install            # jsdom, only needed for tests
+npm test               # unit tests: extraction, matching, keywords, date ranges, etc.
+npm run pack           # builds dist/delivery-review-radar-<version>.zip for the Chrome Web Store
+npm run store-images   # regenerates store screenshots and promo images (needs Playwright)
 ```
 
 ```
-background.js        主流程：比對店家、讀評論、總結、紀錄
-content/extract.js   從外送頁擷取店名、地址、菜單
-content/delivery.js  外送頁的 content script
-content/gmaps.js     注入到擴充自己開的 Google 地圖分頁，讀取評論
-lib/                 關鍵字、比對、模型、prompt、匯出
-sidepanel/ options/  介面
-store/               商店素材與上架文案（LISTING.md）
-docs/privacy.html    隱私權政策
+background.js        Main flow: matching, reading reviews, summarizing, history
+content/extract.js   Extracts name, address and menu from delivery pages
+content/delivery.js  Content script for delivery pages
+content/gmaps.js     Injected only into the Google Maps tab the extension opens; reads reviews
+lib/                 Keywords, matching, models, prompt, export
+sidepanel/ options/  UI
+store/               Store assets and listing copy (LISTING.md)
+docs/privacy.html    Privacy policy
 ```
 
-## 已知限制
+## Known limitations
 
-- 讀取 Google 地圖評論依賴畫面結構（`data-review-id`、`aria-label`），Google 改版可能失效，要改都在 `content/gmaps.js`
-- 讀取 Google 地圖頁面不在 Google 服務條款允許的範圍內，適合個人少量使用。Places API 是官方管道，但每家店最多只回 5 則評論
-- 關鍵字掃描抓不到反諷，也會有誤判，這部分要靠 AI 逐則判斷
+- Reading Google Maps reviews depends on the page structure (`data-review-id`, `aria-label`), so a Google redesign can break it. All of that code is in `content/gmaps.js`
+- Reading Google Maps pages isn't permitted by Google's Terms of Service; this is meant for light personal use. The Places API is the official route, but it returns at most 5 reviews per place
+- The keyword scan can't detect sarcasm and can misfire; the AI review pass is what handles those cases
 
-## 隱私
+## Privacy
 
-沒有中繼伺服器，金鑰、登入憑證和紀錄都只存在 `chrome.storage.local`，詳見 [docs/privacy.html](docs/privacy.html)。
+There is no relay server. API keys, login credentials and history are stored only in `chrome.storage.local`. See [docs/privacy.html](docs/privacy.html).
 
-## 免責聲明
+## Disclaimer
 
-本工具僅供個人點餐前參考。所有內容整理自 Google 地圖上第三方使用者公開發表的評論，經關鍵字比對與 AI 自動摘要產生，可能比對錯店家、斷章取義、內容過時或錯誤。結果不代表作者意見，也不構成對任何店家衛生狀況、食品安全或合法性的事實陳述或認定。本工具與 foodpanda、Uber Eats、Google 及任何店家皆無關聯。請勿把結果公開散布，作為指控店家的依據；如有食安疑慮，請以主管機關的公告為準。
+This tool is for personal reference before ordering. Everything it shows is compiled from reviews that third-party users posted publicly on Google Maps, processed by keyword matching and automated AI summarization. It may match the wrong restaurant, take reviews out of context, or be outdated or wrong. Results don't represent the author's views and are not statements or findings of fact about any restaurant's hygiene, food safety or legality. This tool is not affiliated with foodpanda, Uber Eats, Google or any restaurant. Please don't publish results as grounds for accusing a restaurant; for food-safety concerns, rely on announcements from the health authorities.
 
-## 授權
+## License
 
-[AGPL-3.0](LICENSE)。Copyright © 2026 Karen。
+[AGPL-3.0](LICENSE). Copyright © 2026 Karen.
