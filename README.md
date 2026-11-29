@@ -19,6 +19,10 @@ The UI is available in English and Traditional Chinese, and it is designed for r
 
 A walkthrough of the English UI with demo data (about 33 seconds). [Download the MP4](docs/demo.en.mp4)
 
+![Demo in Chinese](docs/demo.gif)
+
+A recording of the Chinese UI in real use (about 26 seconds, some parts sped up). [Download the MP4](docs/demo.mp4)
+
 ## Features
 
 - **English or Chinese UI**: Switch with the EN / 中文 button at the top of the side panel, or in Settings. It follows your browser language by default. With the English UI, AI summaries are written in English too
